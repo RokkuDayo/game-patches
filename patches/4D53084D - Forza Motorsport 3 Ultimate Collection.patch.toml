@@ -20,3 +20,105 @@ hash = [ # default.xex
     [[patch.be32]]
         address = 0x82cf0004
         value = 0x60000000
+
+[[patch]]
+    name = "Skip intro"
+    desc = "Force disablesplashintro=true on the Ultimate Collection play disc."
+    author = "Doliman100" # Ported from vanilla Forza Motorsport 3 by RokkuDayo.
+    is_enabled = false
+
+    [[patch.be32]]
+        address = 0x8225ED60
+        value = 0x9BBF09B4
+
+[[patch]]
+    name = "Force 1-vblank present interval"
+    desc = "Force the render-thread present interval to one vblank. This will cause replays, menus, and other scenarios in the game that are capped to half of the emulated display cap (30 FPS in vanilla) to run at its full refresh (60 FPS in vanilla). This produces more stable frametimes than running an uncapped emulated display and doesn't speed up animations or break their logic. Make sure guest_display_refresh_cap is set to true on the game-specific overrides."
+    author = "RokkuDayo"
+    is_enabled = true
+
+    [[patch.be32]]
+        address = 0x821E2D24
+        value = 0x38800001 # li r4, 1
+
+[[patch]]
+    name = "Replay motion blur during gameplay"
+    desc = "Disables the fake texture-based road motion blur and enables the motion blur effect from replays during gameplay."
+    author = "RokkuDayo"
+    is_enabled = true
+
+    [[patch.be32]]
+        address = 0x822A658C
+        value = 0x38800001 # li r4, 1
+		
+    # Disable fake road motion blur.
+	[[patch.be32]]
+        address = 0x8283E19C
+        value = 0x48329A30 # Branch from the threshold writeback
+
+    [[patch.be32]]
+        address = 0x82B67BCC
+        value = 0x3D6045BB # lis r11, 0x45bb
+
+    [[patch.be32]]
+        address = 0x82B67BD0
+        value = 0x616B8000 # ori r11, r11, 0x8000
+
+    [[patch.be32]]
+        address = 0x82B67BD4
+        value = 0x917E00E8 # stw r11, 0xe8(r30)
+
+    [[patch.be32]]
+        address = 0x82B67BD8
+        value = 0x4BCD65C8 # Resume at the original r11 reload
+
+[[patch]]
+    name = "0.5x motion blur exposure"
+    desc = "Scale the exposure input for the replay motion blur pass by 0.5."
+    author = "RokkuDayo"
+    is_enabled = true
+
+    [[patch.be32]]
+        address = 0x8279C464
+        value = 0x483CB778 # Redirect the local exposure conversion load.
+
+    [[patch.be32]]
+        address = 0x82B67BDC
+        value = 0x3CE08201 # lis r7, 0x8201
+
+    [[patch.be32]]
+        address = 0x82B67BE0
+        value = 0xC0070F2C # Load the existing 500.0f constant.
+
+    [[patch.be32]]
+        address = 0x82B67BE4
+        value = 0x3CE08200 # Restore the original r7 base.
+
+    [[patch.be32]]
+        address = 0x82B67BE8
+        value = 0x4BC34880 # Resume before exposure multiplication.
+		
+    # Disable motion blur in photo mode.
+    [[patch.be32]]
+        address = 0x822AE9D4
+        value = 0x488B9218 # Filter the live blur setting at frame state commit.
+
+    [[patch.be32]]
+        address = 0x82B67BEC
+        value = 0x899F0B99 # lbz r12, 0xb99(r31), requested photo mode.
+
+    [[patch.be32]]
+        address = 0x82B67BF0
+        value = 0x698C0001 # xori r12, r12, 1
+
+    [[patch.be32]]
+        address = 0x82B67BF4
+        value = 0x7D296038 # and r9, r9, r12
+
+    [[patch.be32]]
+        address = 0x82B67BF8
+        value = 0x993F0B8C # stb r9, 0xb8c(r31)
+
+    [[patch.be32]]
+        address = 0x82B67BFC
+        value = 0x4B746DDC # Resume at the next renderer state store.
